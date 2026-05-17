@@ -1,0 +1,65 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto pb-20">
+    <div class="mb-6 flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Rekap Tanggapan Nilai Siswa (Real-time) 📋</h1>
+            <p class="text-slate-500 text-sm">Semua nilai kuis otomatis dan input kertas terkumpul di sini seperti Google Form.</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[800px]">
+                <thead class="bg-slate-50 border-b border-slate-100 text-center text-xs font-bold text-slate-400 uppercase">
+                    <tr>
+                        <th class="p-4 border-r border-slate-100" rowspan="2">Nama Siswa</th>
+                        <th class="p-4 border-r border-slate-100" rowspan="2">Topik / Kompetensi</th>
+                        <th class="p-2 bg-indigo-50/50 text-indigo-700 border-r border-b border-slate-100" colspan="2">Aspek Pengetahuan (Kuis Web)</th>
+                        <th class="p-2 bg-emerald-50/50 text-emerald-700 border-b border-slate-100" colspan="2">Aspek Keterampilan (PjBL)</th>
+                    </tr>
+                    <tr>
+                        <th class="p-2 bg-indigo-50/30 text-indigo-600 border-r border-slate-100 w-28">Pre-Test</th>
+                        <th class="p-2 bg-indigo-50/30 text-indigo-600 border-r border-slate-100 w-28">Post-Test</th>
+                        <th class="p-2 bg-emerald-50/30 text-emerald-600 border-r border-slate-100 w-28">Pre-Project (Kertas)</th>
+                        <th class="p-2 bg-emerald-50/30 text-emerald-600 w-28">Post-Project (Web)</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm">
+                    {% for n in daftar_nilai %}
+                    <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition text-center">
+                        <td class="p-4 text-left font-bold text-slate-700 border-r border-slate-100">
+                            {{ n.siswa.username }}
+                        </td>
+                        <td class="p-4 text-left text-slate-500 border-r border-slate-100">
+                            {{ n.topik.nama }}
+                        </td>
+                        
+                        <td class="p-2 border-r border-slate-100 font-mono font-bold text-slate-600">
+                            {{ n.nilai_pre_test|default:"-" }}
+                        </td>
+                        <td class="p-2 border-r border-slate-100 font-mono font-bold text-indigo-600">
+                            {{ n.nilai_post_test|default:"-" }}
+                        </td>
+                        
+                        <td class="p-2 border-r border-slate-100 font-mono font-bold text-slate-600">
+                            {{ n.nilai_pre_project|default:"-" }}
+                        </td>
+                        <td class="p-2 font-mono font-bold text-emerald-600">
+                            {{ n.nilai_post_project|default:"-" }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="p-10 text-center text-slate-400">
+                            <i class="fas fa-folder-open text-2xl mb-2 block"></i> Belum ada rekaman nilai masuk.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

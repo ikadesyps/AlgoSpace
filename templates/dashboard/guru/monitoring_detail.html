@@ -1,0 +1,152 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Header Section -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">
+                    Monitoring Proyek
+                </h1>
+                <p class="mt-2 text-sm text-gray-600">
+                    Kelompok: <span class="font-semibold text-indigo-600">{{ kelompok.nama_kelompok }}</span> | 
+                    Project: <span class="font-medium">{{ kelompok.proyek.judul }}</span>
+                </p>
+            </div>
+            <a href="{% url 'guru_monitoring_pjbl' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Kembali
+            </a>
+        </div>
+
+        <!-- Section 1: Skenario Masalah (Guru Input) -->
+        <div class="bg-white shadow rounded-lg overflow-hidden mb-8 border-l-4 border-indigo-500">
+            <div class="px-6 py-5">
+                <div class="flex items-center mb-4">
+                    <div class="p-2 bg-indigo-100 rounded-lg mr-3">
+                        <svg class="h-6 w-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-lg font-bold text-gray-900">Sintaks 1: Orientasi Masalah</h2>
+                </div>
+                
+                <form method="POST" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label for="skenario" class="block text-sm font-medium text-gray-700 mb-2">Tentukan Skenario atau Masalah Proyek:</label>
+                        <textarea id="skenario" name="skenario" rows="4" 
+                            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-3 border"
+                            placeholder="Contoh: Buatlah sebuah program C++ untuk menghitung diskon belanja menggunakan if-else...">{{ kelompok.skenario_masalah }}</textarea>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" name="btn_simpan_skenario" 
+                            class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150">
+                            Simpan & Kirim Skenario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Section 2: Timeline Monitoring -->
+        <div class="space-y-6">
+            <h2 class="text-xl font-bold text-gray-800 flex items-center">
+                <svg class="h-5 w-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                </svg>
+                Progres Jawaban Siswa
+            </h2>
+
+            {% for tahap, j in jawaban_list.items %}
+            <div class="relative">
+                <div class="bg-white shadow-sm rounded-xl border border-gray-200 overflow-hidden transition hover:shadow-md">
+                    <div class="p-6">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center">
+                                <!-- Status Warna Bulatan -->
+                                <span class="flex items-center justify-center h-10 w-10 rounded-full {% if j and j.teks_rumusan.strip|length > 30 %}bg-green-100 text-green-600 border-green-600{% else %}bg-gray-100 text-gray-400 border-gray-300{% endif %} font-bold mr-4 border border-current transition-colors">
+                                    {{ tahap }}
+                                </span>
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Tahap {{ tahap }}</h3>
+                                    <p class="text-xs text-gray-500 uppercase tracking-wider font-medium">
+                                        {% if tahap == 1 %}Pertanyaan Mendasar{% elif tahap == 2 %}Perencanaan Proyek{% elif tahap == 3 %}Penyusunan Jadwal{% elif tahap == 4 %}Pelaksanaan Proyek{% elif tahap == 5 %}Evaluasi{% else %}Refleksi{% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            {% if kelompok.tahap_sekarang > tahap %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    <svg class="-ml-0.5 mr-1.5 h-2 w-2 text-green-400" fill="currentColor" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3" /></svg>
+                                    Sudah Divalidasi
+                                </span>
+                            {% elif kelompok.tahap_sekarang == tahap %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 animate-pulse">
+                                    Menunggu Validasi
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mt-4 bg-gray-50 rounded-lg p-4 border border-gray-100">
+                            {% if j and j.teks_rumusan %}
+                            {% with isi=j.teks_rumusan.strip %}
+                            {# Cek yen isine dudu mung titik-titik, spasi, utawa label standar #}
+                            {% if isi|length > 30 and '...' not in isi %}
+                            <div class="prose prose-sm text-gray-700 max-w-none">
+                                <pre class="whitespace-pre-wrap font-sans">{{ j.teks_rumusan }}</pre>
+                            </div>
+                            {% else %}
+                            <div class="flex flex-col items-center py-4 text-center">
+                                <svg class="h-8 w-8 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <p class="text-sm text-gray-400 italic">Siswa belum mengirimkan progres nyata untuk tahap ini.</p>
+                            </div>
+                            {% endif %}
+                            {% endwith %}
+                            {% else %}
+                            <div class="flex flex-col items-center py-4 text-center">
+                                <svg class="h-8 w-8 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <p class="text-sm text-gray-400 italic">Siswa belum mengirimkan progres nyata untuk tahap ini.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if kelompok.tahap_sekarang == tahap %}
+                        <div class="mt-5 flex justify-end">
+                            <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin memvalidasi tahap ini?')">
+                                {% csrf_token %}
+                                <input type="hidden" name="tahap" value="{{ tahap }}">
+                                <button type="submit" name="validasi_tahap"
+                                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-bold rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150">
+                                    <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    Validasi & Lanjutkan
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    pre {
+        font-family: inherit;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+</style>
+{% endblock %}

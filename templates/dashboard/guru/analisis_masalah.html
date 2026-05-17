@@ -1,0 +1,47 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <a href="{% url 'guru_monitoring_pjbl' %}" class="btn btn-sm btn-secondary mb-3">
+                <i class="fas fa-arrow-left"></i> Kembali ke Pusat Kontrol
+            </a>
+            <h4>Tahap 3: Analisis Masalah</h4>
+            <p>Kelompok: <strong>{{ kelompok.nama_kelompok }}</strong></p>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <i class="fas fa-microscope"></i> Lembar Analisis Siswa (Real-time)
+                </div>
+                <div class="card-body">
+                    {% if jawaban_siswa %}
+                        <h5>Hasil Analisis:</h5>
+                        <div class="p-3 border rounded bg-light">
+                            {{ jawaban_siswa.jawaban_teks|linebreaks }}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 border-dashed">
+                            <i class="fas fa-hourglass-half fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Siswa sedang berdiskusi dan belum mengirimkan hasil analisis.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <label>Masukkan Feedback untuk Analisis Mereka:</label>
+                        <textarea name="feedback" class="form-control mb-3" rows="3" placeholder="Contoh: Analisis sudah bagus, tapi perhatikan lagi variabel inputnya..."></textarea>
+                        
+                        <button type="submit" name="btn_acc" class="btn btn-success">
+                            <i class="fas fa-check-circle"></i> Validasi & Lanjut ke Tahap 4
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - LMS SMK</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-100 h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="bg-slate-800 p-8 text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-500 rounded-full mb-4 shadow-lg">
+                <i class="fas fa-graduation-cap text-white text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white">AlgoSpace</h2>
+            <p class="text-slate-400 text-sm mt-1">Silakan masuk untuk akses pembelajaran</p>
+        </div>
+
+        <div class="p-8">
+            {% if form.errors %}
+            <div class="mb-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700 text-sm rounded">
+                Username atau password salah. Silakan coba lagi.
+            </div>
+            {% endif %}
+
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                            <i class="fas fa-envelope"></i>
+                        </span>
+                        <input type="username" name="username" required
+                            class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none" 
+                            placeholder="nama">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" name="password" required
+                            class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none" 
+                            placeholder="••••••••">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center">
+                        <input type="checkbox" class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4">
+                        <span class="ml-2 text-sm text-gray-600">Ingat saya</span>
+                </div>
+
+                <button type="submit" 
+                    class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl hover:bg-slate-900 transform active:scale-95 transition-all shadow-lg">
+                    MASUK SEKARANG
+                </button>
+            </form>
+        </div>
+
+        <div class="p-6 bg-gray-50 border-t border-gray-100 text-center">
+            <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold italic">
+                Sistem Informasi Manajemen Pembelajaran SMK
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

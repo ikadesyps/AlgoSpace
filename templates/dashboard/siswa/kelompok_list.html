@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Proyek PjBL Saya</h3>
+    <div class="row">
+        {% for k in kelompok_saya %}
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ k.proyek.judul }}</h5>
+                    <p class="card-text text-muted">Kelompok: {{ k.nama_kelompok }}</p>
+                    <p class="card-text">
+                        <strong>Ketua:</strong> {{ k.ketua.nama }} <br>
+                        <strong>Anggota:</strong> 
+                        {% for m in k.anggota.all %}
+                            {{ m.nama }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    </p>
+                    <a href="{% url 'forum_diskusi' k.id %}" class="btn btn-primary">
+                        Buka Proyek & Diskusi
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-info">Kamu belum memiliki kelompok proyek.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

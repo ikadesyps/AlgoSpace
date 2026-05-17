@@ -1,0 +1,167 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 py-10">
+
+    <!-- HEADER -->
+    <div class="max-w-5xl mx-auto mb-8">
+        <h1 class="text-2xl font-bold text-slate-800">
+            Sintaks 1: Pertanyaan Mendasar
+        </h1>
+        <p class="text-slate-500 mt-1">
+            Amati permasalahan dan tuliskan pemahaman awal kelompokmu.
+        </p>
+    </div>
+
+    <!-- GRID -->
+    <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
+
+        <!-- KIRI: SKENARIO -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+
+            <div class="mb-4">
+                <h3 class="font-semibold text-slate-700">
+                    📖 Skenario Masalah
+                </h3>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[280px] text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">
+
+                {% if pjbl and kelompok.skenario_masalah %}
+                {{ kelompok.skenario_masalah }}
+                {% else %}
+                <p>Guru belum memasukkan skenario masalah.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- KANAN: INPUT -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+
+            <form method="POST" class="space-y-5">
+                {% csrf_token %}
+
+                <div>
+                    <h3 class="font-semibold text-slate-700 mb-2">
+                        ✍️ Analisis Awal Kelompok
+                    </h3>
+
+                    <p class="text-xs text-slate-400 mb-3">
+                        Apa yang kalian pahami dari masalah ini? Tuliskan temuan awal atau pola yang terlihat.
+                    </p>
+
+                    <textarea name="jawaban_siswa"
+                              rows="10"
+                              class="w-full rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-4 text-sm text-slate-700 placeholder-slate-400 transition resize-none"
+                              placeholder="Contoh: Permasalahan utama yang kami temukan adalah..."
+                              {% if kelompok.tahap_sekarang > 1 %}disabled{% endif %}>{{ jawaban.teks_rumusan|default_if_none:"" }}</textarea>
+                </div>
+
+                {% if kelompok.tahap_sekarang == 1 %}
+                    <button type="submit"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition">
+                        Simpan & Ajukan
+                    </button>
+
+                    <p class="text-center text-xs text-slate-400">
+                        Simpan jawaban agar guru dapat melakukan validasi.
+                    </p>
+
+                {% else %}
+                    <div class="bg-green-50 border border-green-200 text-green-700 text-center py-3 rounded-xl">
+                        ✅ Sintaks sudah selesai
+                    </div>
+
+                    <a href="{% url 'tahap_siswa' 2 %}"
+                       class="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition">
+                        Lanjut ke Sintaks Berikutnya →
+                    </a>
+                {% endif %}
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="mt-6">
+    <h3 class="font-semibold text-slate-700 mb-2">💬 Diskusi Kelompok</h3>
+
+    <div id="chat-box" class="h-60 overflow-y-auto border p-3 rounded-lg bg-slate-50">
+        {% for p in pesan_pesan %}
+            <div class="mb-2 p-2 bg-white rounded shadow">
+                <b>{{ p.user.username }}</b><br>
+                {{ p.pesan }}
+            </div>
+        {% empty %}
+            <p class="text-slate-400">Belum ada pesan...</p>
+        {% endfor %}
+    </div>
+
+    <div class="flex mt-3 gap-2">
+        <input type="text" id="chat-input"
+               class="flex-1 border rounded px-3 py-2"
+               placeholder="Ketik pesan...">
+
+        <button onclick="kirimPesan()"
+                class="bg-blue-600 text-white px-4 rounded">
+            Kirim
+        </button>
+    </div>
+</div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie) {
+        let cookies = document.cookie.split(';');
+        for (let c of cookies) {
+            c = c.trim();
+            if (c.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(c.substring(name.length + 1));
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function kirimPesan() {
+    let input = document.getElementById("chat-input");
+    let pesan = input.value;
+
+    if (!pesan.trim()) return;
+
+    fetch(window.location.href, {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCookie("csrftoken"),
+            "X-Requested-With": "XMLHttpRequest",
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "pesan=" + encodeURIComponent(pesan)
+    })
+    .then(() => {
+        input.value = "";
+        loadChat(); // 🔥 langsung update
+    });
+}
+
+function loadChat() {
+    fetch(window.location.href)
+    .then(res => res.text())
+    .then(html => {
+        let doc = new DOMParser().parseFromString(html, 'text/html');
+        let newChat = doc.getElementById("chat-box");
+
+        if (newChat) {
+            document.getElementById("chat-box").innerHTML = newChat.innerHTML;
+        }
+    });
+}
+
+// auto refresh tiap 3 detik
+setInterval(loadChat, 3000);
+</script>
+
+{% endblock %}

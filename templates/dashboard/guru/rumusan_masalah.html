@@ -1,0 +1,132 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+
+<div class="container py-4" style="font-family: 'Plus Jakarta Sans', sans-serif; max-width: 1000px;">
+    
+    <a href="{% url 'guru_monitoring_pjbl' %}" class="btn btn-sm text-muted mb-3 p-0">
+        <i class="fas fa-arrow-left me-2"></i> Kembali ke Pusat Kontrol
+    </a>
+
+    <div class="d-md-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="fw-800 text-dark mb-1">Tahap 2: Rumusan Masalah</h2>
+            <p class="text-muted mb-0">Kelompok: <span class="text-primary fw-bold">{{ kelompok.nama_kelompok }}</span></p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <span class="badge bg-white shadow-sm text-primary border px-3 py-2" style="border-radius: 12px;">
+                <i class="fas fa-clock me-1"></i> Menunggu Respon Siswa
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-2" style="border-radius: 20px; background: #f8f9fc;">
+                <div class="card-body">
+                    <h6 class="fw-bold text-dark mb-3"><i class="fas fa-lightbulb text-warning me-2"></i>Skenario Anda</h6>
+                    <div class="p-3 bg-white rounded-4 border border-light shadow-inner" style="max-height: 300px; overflow-y: auto; font-size: 0.9rem;">
+                        {{ kelompok.proyek.skenario|linebreaks }}
+                    </div>
+                    <p class="small text-muted mt-3">Siswa merumuskan masalah berdasarkan narasi di atas.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm" style="border-radius: 24px;">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0 text-dark">📋 Lembar Jawaban Siswa</h5>
+                        <span class="badge bg-success-soft text-success">Real-time</span>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted">RUMUSAN MASALAH YANG DIAJUKAN:</label>
+                        <div class="p-4 rounded-4 shadow-sm" style="background: #fff; border: 2px dashed #e1e7ff; min-height: 150px;">
+                            {% if jawaban_siswa %}
+                                <p class="mb-0 text-dark" style="line-height: 1.6;">{{ jawaban_siswa.teks_rumusan }}</p>
+                                <hr>
+                                <small class="text-muted"><i class="fas fa-calendar-alt me-1"></i> Dikirim pada: {{ jawaban_siswa.tanggal_kirim }}</small>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <img src="https://illustrations.popsy.co/gray/writing.svg" style="width: 80px;" class="mb-2 opacity-50">
+                                    <p class="text-muted italic mb-0">Siswa belum mengirimkan rumusan masalah.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">FEEDBACK / SARAN PERBAIKAN:</label>
+                            <textarea name="feedback" class="form-control" rows="3" 
+                                style="border-radius: 15px; border: 1px solid #dee2e6; background: #fdfdfd;" 
+                                placeholder="Tuliskan masukan untuk kelompok ini..."></textarea>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <button type="submit" name="btn_revisi" class="btn btn-outline-danger w-100 py-3 fw-bold" style="border-radius: 15px;">
+                                    <i class="fas fa-undo me-2"></i>Minta Revisi
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="submit" name="btn_acc" class="btn btn-success w-100 py-3 fw-bold shadow-sm" 
+                                    style="border-radius: 15px; background: #27ae60;" {% if not jawaban_siswa %}disabled{% endif %}>
+                                    <i class="fas fa-check-circle me-2"></i>Validasi & Lanjut
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-4" style="border-radius: 20px;">
+                <div class="card-body p-0">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="small text-muted">
+                                <th class="ps-4">Anggota Kelompok</th>
+                                <th class="text-end pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in anggota %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold small text-dark">{{ a.username }}</div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    {% if a == kelompok.ketua %}
+                                        <span class="badge bg-warning-light text-warning small">Ketua</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-muted small">Anggota</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-800 { font-weight: 800; }
+    .bg-success-soft { background: #e8fff3; color: #27ae60; padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: bold; }
+    .bg-warning-light { background: #fff9db; }
+    .shadow-inner { box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05); }
+    
+    @media (max-width: 576px) {
+        h2 { font-size: 1.5rem; }
+        .card-body { padding: 1.25rem !important; }
+    }
+</style>
+{% endblock %}

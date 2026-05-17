@@ -1,0 +1,56 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="p-4 sm:p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-gray-800">Kelola Quiz</h2>
+        <a href="{% url 'guru_tambah_quiz' %}" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition text-sm sm:text-base font-bold">
+            + Tambah Quiz Baru
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <!-- Tambahkan overflow-x-auto agar bisa digeser di HP -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                        <!-- whitespace-nowrap penting agar teks header tidak tertekuk -->
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-600 whitespace-nowrap">Judul Quiz</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-600 whitespace-nowrap">Topik</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-600 whitespace-nowrap">Tipe</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-gray-600 whitespace-nowrap">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for q in quiz_list %}
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-4 font-medium text-gray-800 whitespace-nowrap">{{ q.judul }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">{{ q.topik.nama }}</td>
+                        <td class="px-6 py-4 text-sm whitespace-nowrap">
+                            <span class="px-2 py-1 rounded-full {% if q.tipe == 'pre' %}bg-blue-100 text-blue-700{% else %}bg-purple-100 text-purple-700{% endif %} text-xs font-bold uppercase">
+                                {{ q.get_tipe_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm flex items-center gap-3 whitespace-nowrap">
+                            <a href="{% url 'guru_hasil_quiz' q.pk %}" class="text-green-600 hover:text-green-900 font-bold text-xs uppercase">HASIL</a>
+                            <a href="{% url 'guru_edit_quiz' q.pk %}" class="text-indigo-600 hover:text-indigo-900 font-bold text-xs uppercase">EDIT</a>
+                            <form action="{% url 'guru_hapus_quiz' q.pk %}" method="POST" onsubmit="return confirm('Yakin hapus quiz ini?')" class="m-0 p-0 inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-rose-600 hover:text-rose-900 font-bold text-xs uppercase">HAPUS</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-10 text-center text-gray-500 italic">
+                            Belum ada kuis yang dibuat. Klik "Tambah Quiz Baru" untuk memulai.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

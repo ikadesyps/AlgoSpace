@@ -1,0 +1,83 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="p-6 max-w-5xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'guru_monitoring_pjbl' %}" class="bg-white p-2 rounded-lg border border-slate-200 text-slate-500 hover:text-blue-600 transition">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div>
+                <h1 class="text-xl font-bold text-slate-800">Monitoring: {{ kelompok.nama_kelompok }}</h1>
+                <p class="text-sm text-slate-500">Kuota Submit: <span class="font-bold text-indigo-600">{{ pjbl.jumlah_submit }}/3</span></p>
+            </div>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" name="reset_kuota" class="bg-red-50 text-red-600 px-4 py-2 rounded-xl text-xs font-bold border border-red-100 hover:bg-red-600 hover:text-white transition">
+                <i class="fas fa-sync-alt mr-1"></i> RESET KUOTA
+            </button>
+        </form>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="md:col-span-2 flex flex-col gap-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[500px]">
+                <div class="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/50">
+                    {% for p in pesan_pesan %}
+                        <div class="flex {% if p.user == request.user %}justify-end{% endif %}">
+                            <div class="max-w-[80%] {% if p.user == request.user %}bg-blue-600 text-white rounded-t-2xl rounded-bl-2xl{% else %}bg-white border border-slate-200 text-slate-700 rounded-t-2xl rounded-br-2xl{% endif %} p-4 shadow-sm">
+                                <p class="text-[10px] font-bold uppercase mb-1 {% if p.user == request.user %}text-blue-100{% else %}text-slate-400{% endif %}">
+                                    {{ p.user.username }} ({% if p.user.role == 'guru' %}Guru{% else %}Siswa{% endif %})
+                                </p>
+                                <p class="text-sm">{{ p.pesan }}</p>
+                                <p class="text-[9px] mt-2 opacity-70 text-right">{{ p.created_at|date:"H:i" }}</p>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-center text-slate-400 text-sm mt-10">Belum ada obrolan.</p>
+                    {% endfor %}
+                </div>
+
+                <div class="p-4 border-t border-slate-100 bg-white rounded-b-2xl">
+                    <form method="POST" class="flex gap-2">
+                        {% csrf_token %}
+                        <input type="text" name="pesan_guru" placeholder="Kirim arahan cepat ke chat kelompok..." 
+                               class="flex-1 rounded-xl border-slate-200 focus:border-blue-500 focus:ring-blue-500 text-sm" required>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-code text-indigo-500"></i> Algoritma Siswa
+                </h3>
+                <pre class="bg-slate-900 text-green-400 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">{% if pjbl.kode_kelompok %}{{ pjbl.kode_kelompok }}{% else %}Siswa belum kirim kode.{% endif %}</pre>
+                
+                <div class="mt-4 pt-4 border-t border-slate-50 flex justify-between items-center">
+                    <span class="text-xs text-slate-500 italic">Skor Otomatis</span>
+                    <span class="text-lg font-black text-blue-600">{{ pjbl.nilai_otomatis|default:0 }}</span>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <h3 class="text-sm font-bold text-slate-800 mb-3">Catatan/Feedback Guru</h3>
+                <form method="POST" class="space-y-3">
+                    {% csrf_token %}
+                    <textarea name="feedback_formal" rows="4" 
+                              class="w-full rounded-xl border-slate-200 text-sm focus:ring-blue-500" 
+                              placeholder="Tulis masukan formal untuk nilai akhir...">{{ pjbl.feedback_guru|default:'' }}</textarea>
+                    <button type="submit" class="w-full bg-slate-800 hover:bg-black text-white py-2 rounded-xl text-xs font-bold transition">
+                        SIMPAN CATATAN
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

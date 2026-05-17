@@ -1,0 +1,82 @@
+<!-- MENU UTAMA -->
+<a href="{% url 'siswa_dashboard' %}" 
+   class="block p-2 rounded {% if request.resolver_match.url_name == 'siswa_dashboard' %}bg-slate-700{% endif %}">
+    <i class="fas fa-home mr-2"></i> Beranda
+</a>
+
+<a href="{% url 'siswa_tugas' %}" 
+   class="block p-2 rounded hover:bg-slate-700 transition">
+    <i class="fas fa-tasks mr-2"></i> Tugas Saya
+</a>
+
+<a href="{% url 'siswa_materi' %}" 
+   class="block p-2 rounded hover:bg-slate-700">
+    <i class="fas fa-book mr-2"></i> Materi
+</a>
+
+<a href="{% url 'siswa_quiz' %}" 
+       class="block p-2 rounded hover:bg-slate-700 transition {% if request.resolver_match.url_name == 'siswa_quiz' %}bg-slate-700{% endif %}">
+        <i class="fas fa-pen-alt mr-2"></i> Quiz Saya
+    </a>
+
+<!-- SECTION -->
+<div class="mt-6 mb-2 px-2">
+    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+        Kolaborasi Tim
+    </p>
+</div>
+
+<!-- PROYEK -->
+<a href="{% url 'daftar_proyek_pjbl' %}" 
+   class="block p-2 rounded bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-md">
+    <i class="fas fa-rocket mr-2"></i> Proyek PjBL
+</a>
+
+<!-- LIST SINTAKS -->
+<div class="mt-2 space-y-1">
+
+    {% if kelompok %}
+    
+        {% for i in "123456" %}
+            {% with n=i|add:0 %}
+
+                {% if n <= kelompok.tahap_sekarang %}
+
+                    <a href="{% url 'tahap_siswa' n %}" 
+                       class="flex items-center justify-between p-2 text-sm rounded
+                       {% if n == tahap_aktif %}bg-blue-600 text-white{% else %}text-slate-300 hover:bg-slate-700{% endif %}">
+
+                        <span>{{ n }}. Sintaks {{ n }}</span>
+                        <i class="fas fa-unlock text-[10px]"></i>
+
+                    </a>
+
+                {% else %}
+
+                    <div class="flex items-center justify-between p-2 text-sm text-slate-600 cursor-not-allowed">
+                        <span>{{ n }}. Sintaks {{ n }}</span>
+                        <i class="fas fa-lock text-[10px]"></i>
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+        {% endfor %}
+
+    {% else %}
+
+        <!-- Kalau belum punya kelompok -->
+        <div class="text-xs text-slate-500 px-2 py-2">
+            Belum tergabung dalam kelompok
+        </div>
+
+    {% endif %}
+
+</div>
+
+<!-- NILAI -->
+<a href="{% url 'siswa_nilai' %}" 
+   class="flex items-center p-3 mt-4 text-slate-600 hover:bg-blue-50 rounded-xl transition">
+    <i class="fas fa-star mr-3"></i>
+    <span>Nilai Saya</span>
+</a>

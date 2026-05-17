@@ -1,0 +1,69 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="p-4 sm:p-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <h2 class="text-2xl font-bold text-slate-800">Kelola Materi</h2>
+        <a href="{% url 'guru_tambah_materi' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold transition w-full sm:w-auto text-center">
+            + Tambah Materi
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 border-b border-slate-200">
+                    <tr>
+                        <th class="px-6 py-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Topik</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-slate-600 whitespace-nowrap">Judul Materi</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-slate-600 whitespace-nowrap">File / Media</th>
+                        <th class="px-6 py-4 text-sm font-semibold text-slate-600 text-center whitespace-nowrap">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for materi in materi_list %}
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="px-6 py-4 text-sm text-slate-500 whitespace-nowrap">{{ materi.topik.nama }}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-slate-800 whitespace-nowrap">{{ materi.judul }}</td>
+                        <td class="px-6 py-4 text-sm whitespace-nowrap">
+                            {% if materi.file_pendukung %}
+                            <a href="{{ materi.file_pendukung.url }}" target="_blank" class="text-indigo-600 hover:underline flex items-center mb-1">
+                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                                Lihat File
+                            </a>
+                            {% endif %}
+
+                            {% if materi.video_url %}
+                            <a href="{{ materi.video_url }}" target="_blank" class="text-rose-600 hover:underline flex items-center">
+                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Tonton Video
+                            </a>
+                            {% endif %} {% if not materi.file_pendukung and not materi.video_url %}
+                                <span class="text-slate-400">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm flex justify-center gap-4 whitespace-nowrap">
+                            <a href="{% url 'guru_edit_materi' materi.pk %}" class="text-amber-600 hover:text-amber-700 font-bold transition">Edit</a>
+                            <form action="{% url 'guru_hapus_materi' materi.pk %}" method="POST" onsubmit="return confirm('Yakin ingin menghapus materi ini?');" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="text-red-600 hover:text-red-700 font-bold transition">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-10 text-center text-slate-400 italic">Belum ada materi yang diupload.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

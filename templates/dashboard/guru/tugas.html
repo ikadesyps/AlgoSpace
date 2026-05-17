@@ -1,0 +1,42 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-slate-800">Daftar Tugas</h2>
+        <a href="{% url 'guru_tambah_tugas' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm transition">
+    <i class="fas fa-plus mr-2"></i> Buat Tugas Baru </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200">
+        <table class="w-full text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                    <th class="px-6 py-4 text-sm font-semibold">Nama Tugas</th>
+                    <th class="px-6 py-4 text-sm font-semibold">Materi Terkait</th>
+                    <th class="px-6 py-4 text-sm font-semibold">Deadline</th>
+                    <th class="px-6 py-4 text-sm font-semibold">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for tugas in tugas_list %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-4 font-medium text-slate-800">{{ tugas.judul }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-500">{{ tugas.topik.nama }}</td>
+                    <td class="px-6 py-4 text-sm text-red-500 font-medium">{{ tugas.deadline|date:"d M Y, H:i" }}</td>
+                    <td class="px-6 py-4 text-sm">
+                     <a href="{% url 'guru_edit_tugas' tugas.pk %}" class="text-amber-600 hover:text-amber-900">Edit</a>
+                     <form action="{% url 'guru_hapus_tugas' tugas.pk %}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
+                        {% csrf_token %}
+                        <button type="submit" class="text-red-600 hover:text-red-900 bg-transparent border-none p-0 cursor-pointer">
+                            Hapus
+                        </button>
+                    </form>
+                    <a href="{% url 'guru_lihat_pengumpulan' tugas.pk %}" class="text-indigo-600 hover:text-indigo-900">Lihat Pengumpulan</a>   
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

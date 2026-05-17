@@ -1,0 +1,53 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="p-6 max-w-7xl mx-auto">
+    <div class="mb-8">
+        <h2 class="text-2xl font-bold text-slate-800">Proyek Kolaborasi Tim</h2>
+        <p class="text-slate-500 text-sm">Pilih proyek aktif untuk masuk ke ruang diskusi dan pengerjaan algoritma.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for klp in kelompok_saya %}
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow relative overflow-hidden group">
+            <div class="absolute -right-4 -top-4 text-slate-50 opacity-10 group-hover:scale-110 transition-transform">
+                <i class="fas fa-rocket fa-6x"></i>
+            </div>
+
+            <div class="relative">
+                <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+
+                <h3 class="font-bold text-slate-800 text-lg mb-1">{{ klp.proyek.judul }}</h3>
+                <p class="text-indigo-600 text-xs font-semibold mb-4">{{ klp.nama_kelompok }}</p>
+
+                <div class="space-y-3 mb-6">
+                    <div class="flex items-center gap-2 text-xs text-slate-500">
+                        <i class="fas fa-user-tie w-4"></i>
+                        <span>Ketua: <b>{{ klp.ketua.username }}</b></span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500">
+                        <i class="fas fa-calendar-alt w-4"></i>
+                        <span>Deadline: {{ klp.proyek.deadline|date:"d M Y" }}</span>
+                    </div>
+                </div>
+
+                <a href="{% url 'tahap_siswa' 1 %}" 
+                   class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold text-xs transition shadow-lg shadow-indigo-100">
+                    Buka Tahap 1
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-20 text-center bg-white rounded-3xl border border-dashed border-slate-300">
+            <div class="text-slate-300 mb-4">
+                <i class="fas fa-users-slash fa-3x"></i>
+            </div>
+            <h4 class="text-slate-600 font-bold">Belum Ada Kelompok</h4>
+            <p class="text-slate-400 text-sm">Anda belum terdaftar dalam proyek kolaborasi apapun.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

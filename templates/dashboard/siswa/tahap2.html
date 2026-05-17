@@ -1,0 +1,65 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 py-10">
+
+    <!-- HEADER -->
+    <div class="max-w-3xl mx-auto text-center mb-8">
+        <h1 class="text-2xl font-bold text-slate-800">
+            Sintaks 2: Mendesain Proyek
+        </h1>
+        <p class="text-slate-500 mt-2">
+            Rancang solusi atau proyek untuk menyelesaikan masalah yang telah dianalisis sebelumnya.
+        </p>
+    </div>
+
+    <!-- CARD -->
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- LABEL + HINT -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">
+                    Deskripsi Rancangan Proyek
+                </label>
+
+                <p class="text-xs text-slate-400 mb-3">
+                    Jelaskan ide proyek, tujuan, serta bagaimana solusi ini menjawab masalah.
+                </p>
+
+                <!-- TEXTAREA -->
+                <textarea name="jawaban_siswa"
+                          rows="12"
+                          class="w-full rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-4 text-sm text-slate-700 placeholder-slate-400 transition resize"
+                          placeholder="Contoh: Kami akan membuat aplikasi berbasis web yang dapat membantu..."
+                          {% if kelompok.tahap_sekarang > 2 %}disabled{% endif %}>{{ jawaban.teks_rumusan|default:'' }}</textarea>
+            </div>
+
+            <!-- ACTION -->
+             {% if kelompok.tahap_sekarang > 2 %}
+    <!-- SUDAH SELESAI -->
+    <div class="bg-green-50 border border-green-200 text-green-700 text-center py-3 rounded-xl">
+        ✅ Sintaks sudah selesai
+    </div>
+
+    <a href="{% url 'tahap_siswa' 3 %}"
+       class="w-full mt-3 block text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition">
+        Lanjut ke Sintaks 3 →
+    </a>
+
+{% else %}
+    <!-- MASIH AKTIF -->
+    <button type="submit"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition">
+        Simpan Desain Proyek
+    </button>
+{% endif %}
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

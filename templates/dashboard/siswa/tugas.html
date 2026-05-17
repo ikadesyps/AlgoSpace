@@ -1,0 +1,28 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<div class="p-6">
+    <h2 class="text-2xl font-bold text-slate-800 mb-6">Tugas Saya</h2>
+    
+    <div class="space-y-4">
+        {% for tugas in tugas_list %}
+        <div class="bg-white p-5 rounded-xl border {% if tugas.id in tugas_selesai %}border-green-200 bg-green-50{% else %}border-slate-200{% endif %} flex justify-between items-center shadow-sm">
+            <div>
+                <h3 class="font-bold text-slate-800">{{ tugas.judul }}</h3>
+                <p class="text-xs text-slate-500">Deadline: {{ tugas.deadline|date:"d M Y, H:i" }}</p>
+            </div>
+            
+            {% if tugas.id in tugas_selesai %}
+            <span class="text-green-600 font-bold text-sm"><i class="fas fa-check-circle mr-1"></i> Sudah Dikumpul</span>
+            {% else %}
+            <a href="{% url 'siswa_submit_tugas' tugas.id %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700"> Kerjakan Tugas </a>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="text-center py-12 bg-white rounded-xl border border-dashed border-slate-300">
+            <i class="fas fa-tasks text-slate-300 text-4xl mb-3"></i>
+            <p class="text-slate-500 font-medium">Belum ada tugas yang tersedia untuk saat ini.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

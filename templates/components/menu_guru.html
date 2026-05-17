@@ -1,0 +1,66 @@
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<div class="space-y-1">
+    <a href="{% url 'guru_dashboard' %}" class="block p-2 rounded hover:bg-slate-700 transition text-slate-300">
+        <i class="fas fa-home mr-2 w-5"></i> Beranda
+    </a>
+
+    <a href="{% url 'guru_materi' %}" class="block p-2 rounded hover:bg-slate-700 text-slate-300">
+        <i class="fas fa-book mr-2 w-5"></i> Kelola Materi
+    </a>
+
+    <a href="{% url 'guru_tugas' %}" class="block p-2 rounded hover:bg-slate-700 text-slate-300">
+        <i class="fas fa-tasks mr-2 w-5"></i> Kelola Tugas
+    </a>
+
+    <a href="{% url 'guru_quiz' %}" class="block p-2 rounded hover:bg-slate-700 text-slate-300">
+        <i class="fas fa-question-circle mr-2 w-5"></i> Kelola Quiz
+    </a>
+
+    <hr class="border-slate-700 my-2">
+
+    <div x-data="{ open: false }" class="relative">
+        <button @click="open = !open" type="button" class="w-full flex items-center justify-between p-2 rounded hover:bg-slate-700 text-slate-300 transition text-left">
+            <div class="flex items-center">
+                <i class="fas fa-chart-line mr-2 w-5"></i> 
+                <span>Monitoring PjBL</span>
+            </div>
+            <i class="fas fa-chevron-down text-[10px] transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+        </button>
+
+        <div x-show="open" @click.outside="open = false" x-collapse class="mt-1 ml-4 space-y-1 border-l-2 border-slate-600 pl-2">
+            <a href="{% url 'guru_monitoring_pjbl' %}" class="block p-2 rounded hover:bg-slate-700 transition text-sm text-slate-400 hover:text-white">
+                 Monitoring Proyek
+            </a>
+            <a href="{% url 'guru_kelola_kelompok' %}" class="block p-2 rounded hover:bg-slate-700 transition text-sm text-slate-400 hover:text-white">
+                 Pembagian Kelompok
+            </a>
+        </div>
+    </div>
+
+    <div x-data="{ open: false }" class="relative">
+        <button @click="open = !open" type="button" class="w-full flex items-center justify-between p-2 rounded hover:bg-slate-700 text-slate-300 transition text-left">
+            <div class="flex items-center">
+                <i class="fas fa-star-half-alt mr-2 w-5"></i> 
+                <span>Evaluasi & Hasil</span>
+            </div>
+            <i class="fas fa-chevron-down text-[10px] transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+        </button>
+
+        <div x-show="open" @click.outside="open = false" x-collapse class="mt-1 ml-4 space-y-1 border-l-2 border-slate-600 pl-2">
+            <a href="{% url 'guru_input_nilai_massal' %}" class="block p-2 rounded hover:bg-slate-700 transition text-sm text-slate-400 hover:text-white">
+                 Input Nilai Kertas 📝
+            </a>
+            
+            <a href="{% url 'rekap_nilai' %}" class="block p-2 rounded hover:bg-slate-700 transition text-sm text-slate-400 hover:text-white">
+                 Rekap Data Skripsi 📋
+            </a>
+        </div>
+    </div>
+
+    <hr class="border-slate-700 my-2">
+
+    <a href="{% url 'daftar_siswa_guru' %}" class="block p-2 rounded hover:bg-slate-700 transition text-slate-300">
+        <i class="fas fa-user-graduate mr-2 w-5"></i> Daftar Siswa
+    </a>
+</div>

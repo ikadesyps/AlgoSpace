@@ -1,0 +1,93 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto pb-20">
+    
+    {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+                <div class="flex items-center gap-3 p-4 rounded-2xl border-none shadow-sm transition-all" 
+                     style="background-color: #d1e7dd; color: #0f5132; font-family: sans-serif;">
+                    <i class="fas fa-check-circle text-lg"></i>
+                    <div class="text-sm font-semibold">{{ message }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-800">Spreadsheet Input Nilai Kertas 📊</h1>
+        <p class="text-slate-500 text-sm">Input nilai Pre-Project hasil pengerjaan manual siswa di kertas.</p>
+    </div>
+
+    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 mb-6">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Pilih Kelas</label>
+                <select name="kelas" class="w-full p-3 bg-slate-50 rounded-2xl border-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium">
+                    <option value="">-- Pilih Kelas --</option>
+                    {% for k in daftar_kelas %}
+                    <option value="{{ k.id }}" {% if k.id|stringformat:"s" == kelas_terpilih %}selected{% endif %}>{{ k.nama_kelas }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Pilih Kompetensi/Topik</label>
+                <select name="topik" class="w-full p-3 bg-slate-50 rounded-2xl border-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium">
+                    <option value="">-- Pilih Topik --</option>
+                    {% for t in daftar_topik %}
+                    <option value="{{ t.id }}" {% if t.id|stringformat:"s" == topik_terpilih %}selected{% endif %}>{{ t.nama }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="bg-slate-900 text-white font-bold py-3 px-6 rounded-2xl hover:bg-indigo-600 transition text-sm">
+                <i class="fas fa-filter mr-1"></i> Tampilkan Siswa
+            </button>
+        </form>
+    </div>
+
+    {% if daftar_siswa %}
+    <form method="POST" action="{% url 'guru_input_nilai_massal' %}">
+        {% csrf_token %}
+        <input type="hidden" name="kelas_id" value="{{ kelas_terpilih }}">
+        <input type="hidden" name="topik_id" value="{{ topik_terpilih }}">
+
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+            <table class="w-full border-collapse text-left">
+                <thead class="bg-slate-50 border-b border-slate-100">
+                    <tr>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase w-12 text-center">No</th>
+                        <th class="p-4 text-xs font-bold text-slate-400 uppercase">Nama Siswa</th>
+                        <th class="p-4 text-xs font-bold text-blue-600 uppercase w-64 text-center">Nilai Pre-Project (Kertas)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for siswa in daftar_siswa %}
+                    <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition">
+                        <td class="p-4 text-center text-slate-400 font-mono text-sm">{{ forloop.counter }}</td>
+                        <td class="p-4 font-bold text-slate-700">{{ siswa.username }}</td>
+                        <td class="p-0 border-l border-slate-100 bg-blue-50/10">
+                            <input type="number" 
+                                   name="nilai_{{ siswa.id }}" 
+                                   value="{{ siswa.nilai_sekarang|default:'' }}"
+                                   step="0.01"
+                                   min="0"
+                                   max="100"
+                                   placeholder="Ketik nilai..."
+                                   class="w-full p-4 bg-transparent border-none focus:bg-blue-50 focus:ring-0 text-center font-mono font-bold text-blue-700 placeholder-slate-300 outline-none">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+            <button type="submit" class="bg-indigo-600 text-white font-black px-8 py-4 rounded-2xl shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition flex items-center gap-2">
+                <i class="fas fa-save"></i> Simpan Semua Nilai Kelas
+            </button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
